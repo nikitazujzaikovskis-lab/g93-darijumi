@@ -7,6 +7,7 @@ import tarfile
 import threading
 from pathlib import Path
 import streamlit as st
+from vzd_autumn_update import install as install_vzd_update
 
 BASE = Path(__file__).resolve().parent
 
@@ -21,6 +22,7 @@ def restore():
     marker = target / '.ready'
     with install_lock():
         if marker.exists() and marker.read_text() == version:
+            install_vzd_update(target)
             return target
         target.mkdir(exist_ok=True)
         archive = BASE / 'snapshot.tmp.tar.gz'
@@ -33,6 +35,7 @@ def restore():
         with tarfile.open(archive) as bundle:
             bundle.extractall(target, filter='data')
         archive.unlink()
+        install_vzd_update(target)
         marker.write_text(version)
     return target
 
